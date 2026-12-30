@@ -27,6 +27,9 @@
  * Please send comments, questions, or patches to code@clearpathrobotics.com
  */
 
+#ifndef ROSSERIAL_SERVER_MSG_LOOKUP_H
+#define ROSSERIAL_SERVER_MSG_LOOKUP_H
+
 #include <string>
 #include <stdexcept>
 
@@ -42,3 +45,5 @@ struct MsgInfo
 const MsgInfo lookupMessage(const std::string& message_type, const std::string submodule = "msg");
 
 }  // namespace rosserial_server
+
+#endif  // ROSSERIAL_SERVER_MSG_LOOKUP_H

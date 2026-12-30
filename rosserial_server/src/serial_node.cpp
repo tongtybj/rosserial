@@ -37,6 +37,7 @@
 
 #include <ros/ros.h>
 
+#include "rosserial_server/msg_lookup.h"
 #include "rosserial_server/serial_session.h"
 
 
@@ -48,6 +49,18 @@ int main(int argc, char* argv[])
   int baud;
   ros::param::param<std::string>("~port", port, "/dev/ttyACM0");
   ros::param::param<int>("~baud", baud, 57600);
+
+  // The first lookupMessage() starts the embedded Python interpreter, which takes about 100ms.
+  // Do it before opening the port: during a session it would block the thread that reads the
+  // port, and a client publishing at a high rate would overrun the receive buffers.
+  try
+  {
+    rosserial_server::lookupMessage("std_msgs/Time");
+  }
+  catch (const std::exception& e)
+  {
+    ROS_WARN_STREAM("Unable to preload message lookup: " << e.what());
+  }
 
   boost::asio::io_service io_service;
   rosserial_server::SerialSession serial_session(io_service, port, baud);
